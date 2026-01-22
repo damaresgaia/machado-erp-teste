@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_estoque_tree" model="ir.ui.view">
+        <field name="name">controle.combustivel.estoque.tree</field>
+        <field name="model">controle.combustivel.estoque</field>
+        <field name="arch" type="xml">
+            <list string="Estoque de Combustível">
+                <field name="nome_tanque"/>
+                <field name="capacidade_maxima"/>
+                <field name="saldo_atual"/>
+                <field name="saldo_percentual" widget="progressbar"/>
+                <field name="fornecedor_id"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View Estoque -->
+    <record id="view_estoque_form" model="ir.ui.view">
+        <field name="name">controle.combustivel.estoque.form</field>
+        <field name="model">controle.combustivel.estoque</field>
+        <field name="arch" type="xml">
+            <form string="Estoque de Combustível">
+                <header>
+                    <button name="action_registrar_entrada" string="Registrar Entrada" type="object" class="oe_highlight" invisible="not id"/>
+                    <button name="action_ajustar_saldo" string="Ajustar Saldo" type="object" invisible="not id"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="nome_tanque"/>
+                            <field name="capacidade_maxima"/>
+                            <field name="saldo_atual"/>
+                            <field name="saldo_percentual" widget="progressbar"/>
+                        </group>
+                        <group>
+                            <field name="fornecedor_id"/>
+                            <field name="ultima_entrada_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Informações">
+                            <group>
+                                <field name="capacidade_maxima" readonly="1"/>
+                                <field name="saldo_atual" readonly="1"/>
+                                <field name="saldo_percentual" readonly="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View Estoque -->
+    <record id="view_estoque_search" model="ir.ui.view">
+        <field name="name">controle.combustivel.estoque.search</field>
+        <field name="model">controle.combustivel.estoque</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Estoque">
+                <field name="nome_tanque"/>
+                <field name="fornecedor_id"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action Estoque -->
+    <record id="action_estoque" model="ir.actions.act_window">
+        <field name="name">Estoque de Combustível</field>
+        <field name="res_model">controle.combustivel.estoque</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Configure o estoque de combustível!
+            </p>
+            <p>
+                Crie um registro de estoque para começar a controlar o combustível.
+            </p>
+        </field>
+    </record>
+</odoo>

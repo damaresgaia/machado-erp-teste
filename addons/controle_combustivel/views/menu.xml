@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_controle_combustivel_root" 
+              name="Controle de Combustível" 
+              sequence="100"/>
+
+    <menuitem id="menu_abastecimentos" 
+              name="Abastecimentos" 
+              parent="menu_controle_combustivel_root" 
+              action="action_abastecimento" 
+              sequence="10"/>
+
+    <menuitem id="menu_estoque" 
+              name="Estoque" 
+              parent="menu_controle_combustivel_root" 
+              action="action_estoque" 
+              sequence="20"/>
+</odoo>

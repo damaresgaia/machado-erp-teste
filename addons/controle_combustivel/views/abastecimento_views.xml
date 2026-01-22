@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_abastecimento_tree" model="ir.ui.view">
+        <field name="name">controle.combustivel.abastecimento.tree</field>
+        <field name="model">controle.combustivel.abastecimento</field>
+        <field name="arch" type="xml">
+            <list string="Abastecimentos" decoration-info="state == 'confirmado'" decoration-muted="state == 'rascunho'">
+                <field name="name"/>
+                <field name="equipamento_placa"/>
+                <field name="data_hora"/>
+                <field name="litros"/>
+                <field name="valor_litro"/>
+                <field name="total"/>
+                <field name="motorista_id"/>
+                <field name="usuario_responsavel_id"/>
+                <field name="state" widget="badge" decoration-success="state == 'confirmado'" decoration-info="state == 'rascunho'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View Abastecimentos -->
+    <record id="view_abastecimento_form" model="ir.ui.view">
+        <field name="name">controle.combustivel.abastecimento.form</field>
+        <field name="model">controle.combustivel.abastecimento</field>
+        <field name="arch" type="xml">
+            <form string="Abastecimento">
+                <header>
+                    <button name="action_confirmar" string="Confirmar" type="object" class="oe_highlight" invisible="state != 'rascunho'"/>
+                    <button name="action_cancelar" string="Cancelar" type="object" invisible="state != 'confirmado'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="rascunho,confirmado"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="equipamento_placa"/>
+                            <field name="data_hora"/>
+                            <field name="horimetro_odometro"/>
+                        </group>
+                        <group>
+                            <field name="estoque_id"/>
+                            <field name="litros"/>
+                            <field name="valor_litro"/>
+                            <field name="total" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="motorista_id"/>
+                            <field name="usuario_responsavel_id"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View Abastecimentos -->
+    <record id="view_abastecimento_search" model="ir.ui.view">
+        <field name="name">controle.combustivel.abastecimento.search</field>
+        <field name="model">controle.combustivel.abastecimento</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Abastecimentos">
+                <field name="name"/>
+                <field name="equipamento_placa"/>
+                <field name="motorista_id"/>
+                <field name="usuario_responsavel_id"/>
+                <filter string="Confirmados" name="confirmados" domain="[('state', '=', 'confirmado')]"/>
+                <filter string="Rascunhos" name="rascunhos" domain="[('state', '=', 'rascunho')]"/>
+                <separator/>
+                <filter string="Equipamento/Placa" name="group_equipamento" context="{'group_by': 'equipamento_placa'}"/>
+                <filter string="Motorista" name="group_motorista" context="{'group_by': 'motorista_id'}"/>
+                <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action Abastecimentos -->
+    <record id="action_abastecimento" model="ir.actions.act_window">
+        <field name="name">Abastecimentos</field>
+        <field name="res_model">controle.combustivel.abastecimento</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Registre um novo abastecimento!
+            </p>
+            <p>
+                Clique em "Criar" para registrar um novo abastecimento de combustível.
+            </p>
+        </field>
+    </record>
+</odoo>

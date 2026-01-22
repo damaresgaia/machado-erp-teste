@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Odoo
+*.pyc
+*.pyo
+*.log
+.odoorc
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker volumes (opcional - descomente se não quiser versionar dados)
+# odoo-db-data/
+# odoo-web-data/
+
+# Variáveis de ambiente (contém senhas e dados sensíveis)
+.env
+
+# Configuração do Odoo (contém senhas)
+config/odoo.conf

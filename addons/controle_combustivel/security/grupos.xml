@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_controle_combustivel" model="ir.module.category">
+        <field name="name">Controle de Combustível</field>
+        <field name="description">Permissões para o módulo de Controle de Combustível</field>
+        <field name="sequence">100</field>
+    </record>
+
+    <record id="group_motorista" model="res.groups">
+        <field name="name">Motorista</field>
+        <field name="comment">Pode registrar abastecimentos, mas não pode alterar estoque.</field>
+    </record>
+
+    <record id="group_analista" model="res.groups">
+        <field name="name">Analista</field>
+        <field name="comment">Apenas leitura de abastecimentos e estoque.</field>
+    </record>
+
+    <record id="group_administrador" model="res.groups">
+        <field name="name">Administrador de Combustível</field>
+        <field name="comment">Acesso total ao módulo de controle de combustível.</field>
+    </record>
+</odoo>

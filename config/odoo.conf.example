@@ -1,0 +1,17 @@
+[options]
+addons_path = /mnt/extra-addons,/usr/lib/python3/dist-packages/odoo/addons
+data_dir = /var/lib/odoo
+# IMPORTANTE: Altere a senha do administrador antes de usar em produção!
+# Gere uma senha segura e atualize este campo
+admin_passwd = admin
+db_host = db
+db_port = 5432
+# IMPORTANTE: Altere o usuário e senha do banco antes de usar em produção!
+db_user = odoo
+db_password = odoo
+db_maxconn = 64
+db_template = template0
+http_port = 8069
+http_interface = 0.0.0.0
+workers = 0
+max_cron_threads = 2

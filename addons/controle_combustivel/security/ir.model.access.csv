@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_abastecimento_system,controle.combustivel.abastecimento.system,model_controle_combustivel_abastecimento,base.group_system,1,1,1,1
+access_abastecimento_motorista,controle.combustivel.abastecimento.motorista,model_controle_combustivel_abastecimento,group_motorista,1,1,1,0
+access_abastecimento_analista,controle.combustivel.abastecimento.analista,model_controle_combustivel_abastecimento,group_analista,1,0,0,0
+access_abastecimento_admin,controle.combustivel.abastecimento.admin,model_controle_combustivel_abastecimento,group_administrador,1,1,1,1
+access_estoque_system,controle.combustivel.estoque.system,model_controle_combustivel_estoque,base.group_system,1,1,1,1
+access_estoque_motorista,controle.combustivel.estoque.motorista,model_controle_combustivel_estoque,group_motorista,1,0,0,0
+access_estoque_analista,controle.combustivel.estoque.analista,model_controle_combustivel_estoque,group_analista,1,0,0,0
+access_estoque_admin,controle.combustivel.estoque.admin,model_controle_combustivel_estoque,group_administrador,1,1,1,1
+access_entrada_system,controle.combustivel.entrada.system,model_controle_combustivel_entrada,base.group_system,1,1,1,1
+access_entrada_admin,controle.combustivel.entrada.admin,model_controle_combustivel_entrada,group_administrador,1,1,1,1
