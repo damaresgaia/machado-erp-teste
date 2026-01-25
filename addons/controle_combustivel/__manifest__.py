@@ -13,7 +13,7 @@
         * Gerenciar permissões por grupo de usuários
     """,
     'author': 'Damares Gaia',
-    'depends': ['base'],
+    'depends': ['base', 'maintenance', 'stock'],
     'data': [
         'data/ir_sequence_data.xml',
         'security/grupos.xml',
@@ -26,4 +26,5 @@
     'application': True,
     'auto_install': False,
     'license': 'LGPL-3',
+    'post_init_hook': 'post_init_update_groups',
 }

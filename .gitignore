@@ -31,3 +31,5 @@ Thumbs.db
 
 # Configuração do Odoo (contém senhas)
 config/odoo.conf
+
+

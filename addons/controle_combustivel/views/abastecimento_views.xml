@@ -6,7 +6,7 @@
         <field name="arch" type="xml">
             <list string="Abastecimentos" decoration-info="state == 'confirmado'" decoration-muted="state == 'rascunho'">
                 <field name="name"/>
-                <field name="equipamento_placa"/>
+                <field name="equipamento_id"/>
                 <field name="data_hora"/>
                 <field name="litros"/>
                 <field name="valor_litro"/>
@@ -33,7 +33,7 @@
                     <group>
                         <group>
                             <field name="name"/>
-                            <field name="equipamento_placa"/>
+                            <field name="equipamento_id"/>
                             <field name="data_hora"/>
                             <field name="horimetro_odometro"/>
                         </group>
@@ -62,13 +62,13 @@
         <field name="arch" type="xml">
             <search string="Buscar Abastecimentos">
                 <field name="name"/>
-                <field name="equipamento_placa"/>
+                <field name="equipamento_id"/>
                 <field name="motorista_id"/>
                 <field name="usuario_responsavel_id"/>
                 <filter string="Confirmados" name="confirmados" domain="[('state', '=', 'confirmado')]"/>
                 <filter string="Rascunhos" name="rascunhos" domain="[('state', '=', 'rascunho')]"/>
                 <separator/>
-                <filter string="Equipamento/Placa" name="group_equipamento" context="{'group_by': 'equipamento_placa'}"/>
+                <filter string="Equipamento" name="group_equipamento" context="{'group_by': 'equipamento_id'}"/>
                 <filter string="Motorista" name="group_motorista" context="{'group_by': 'motorista_id'}"/>
                 <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
             </search>

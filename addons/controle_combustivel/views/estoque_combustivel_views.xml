@@ -6,10 +6,11 @@
         <field name="arch" type="xml">
             <list string="Estoque de Combustível">
                 <field name="nome_tanque"/>
+                <field name="product_id"/>
                 <field name="capacidade_maxima"/>
                 <field name="saldo_atual"/>
+                <field name="stock_quant_qty"/>
                 <field name="saldo_percentual" widget="progressbar"/>
-                <field name="fornecedor_id"/>
             </list>
         </field>
     </record>
@@ -32,6 +33,13 @@
                             <field name="saldo_atual"/>
                             <field name="saldo_percentual" widget="progressbar"/>
                         </group>
+                        <group string="Integração Odoo">
+                            <field name="product_id"/>
+                            <field name="location_id"/>
+                            <field name="stock_quant_qty" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
                         <group>
                             <field name="fornecedor_id"/>
                             <field name="ultima_entrada_id" readonly="1"/>
@@ -75,6 +83,36 @@
             <p>
                 Crie um registro de estoque para começar a controlar o combustível.
             </p>
+        </field>
+    </record>
+
+    <!-- Form View Entrada -->
+    <record id="view_entrada_form" model="ir.ui.view">
+        <field name="name">controle.combustivel.entrada.form</field>
+        <field name="model">controle.combustivel.entrada</field>
+        <field name="arch" type="xml">
+            <form string="Entrada de Combustível">
+                <header>
+                    <button name="action_confirmar" string="Confirmar" type="object" class="oe_highlight" invisible="state != 'rascunho'"/>
+                    <button name="action_cancelar" string="Cancelar" type="object" invisible="state != 'confirmado'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="rascunho,confirmado"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="estoque_id"/>
+                            <field name="data"/>
+                            <field name="litros"/>
+                        </group>
+                        <group>
+                            <field name="valor_total"/>
+                            <field name="nota_fiscal"/>
+                            <field name="stock_move_id" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
         </field>
     </record>
 </odoo>

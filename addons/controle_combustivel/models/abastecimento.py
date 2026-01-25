@@ -10,7 +10,7 @@ class Abastecimento(models.Model):
     _order = 'data_hora desc'
 
     name = fields.Char(string='Código', required=True, default=lambda self: _('Novo'), readonly=True)
-    equipamento_placa = fields.Char(string='Equipamento/Placa', required=True, help='Identificação do equipamento ou placa do veículo')
+    equipamento_id = fields.Many2one('maintenance.equipment', string='Equipamento', required=True, help='Equipamento ou veículo a ser abastecido')
     data_hora = fields.Datetime(string='Data e Hora', required=True, default=fields.Datetime.now)
     horimetro_odometro = fields.Float(string='Horímetro/Odômetro', required=True, digits=(16, 2), help='Horímetro para equipamentos ou odômetro para veículos')
     litros = fields.Float(string='Litros', required=True, digits=(16, 3), help='Quantidade de litros abastecidos')
@@ -19,6 +19,7 @@ class Abastecimento(models.Model):
     usuario_responsavel_id = fields.Many2one('res.users', string='Usuário Responsável', required=True, default=lambda self: self.env.user)
     motorista_id = fields.Many2one('res.partner', string='Motorista', domain=[('is_company', '=', False)], help='Motorista responsável pelo abastecimento')
     estoque_id = fields.Many2one('controle.combustivel.estoque', string='Estoque', required=True, default=lambda self: self._get_default_estoque())
+    stock_move_id = fields.Many2one('stock.move', string='Movimento de Estoque', readonly=True, help='Movimento de estoque gerado para este abastecimento')
     state = fields.Selection([
         ('rascunho', 'Rascunho'),
         ('confirmado', 'Confirmado'),
@@ -66,6 +67,9 @@ class Abastecimento(models.Model):
             elif vals.get('state') == 'rascunho' and estado_anterior == 'confirmado':
                 if record.estoque_id:
                     record.estoque_id.saldo_atual += record.litros
+                # Reverter movimento de estoque nativo
+                if record.stock_move_id:
+                    record._reverter_movimento_estoque()
         
         return result
 
@@ -76,6 +80,47 @@ class Abastecimento(models.Model):
                 if record.estoque_id.saldo_atual < record.litros:
                     raise ValidationError(_('Estoque insuficiente! Saldo atual: %.2f L') % record.estoque_id.saldo_atual)
                 record.estoque_id.saldo_atual -= record.litros
+                
+                # Gerar movimento de saída no estoque nativo do Odoo
+                if record.estoque_id.product_id and record.estoque_id.location_id:
+                    record._criar_movimento_saida_estoque()
+    
+    def _criar_movimento_saida_estoque(self):
+        """Cria movimento de saída no estoque nativo do Odoo"""
+        estoque = self.estoque_id
+        if not estoque.product_id or not estoque.location_id:
+            return
+        
+        # Buscar localização de consumo (clientes) ou usar ajuste interno
+        location_dest = self.env.ref('stock.stock_location_customers', raise_if_not_found=False)
+        if not location_dest:
+            # Se não existir, usar a própria localização (ajuste interno)
+            location_dest = estoque.location_id
+        
+        # Criar movimento de saída
+        try:
+            move_vals = {
+                'name': _('Abastecimento %s - %s') % (self.name, self.equipamento_id.name or ''),
+                'product_id': estoque.product_id.id,
+                'product_uom': estoque.product_id.uom_id.id,
+                'location_id': estoque.location_id.id,
+                'location_dest_id': location_dest.id,
+                'product_uom_qty': self.litros,
+                'origin': _('Abastecimento %s') % self.name,
+            }
+            
+            move = self.env['stock.move'].create(move_vals)
+            move._action_confirm()
+            move._action_assign()
+            move._action_done()
+            
+            # Salvar referência do movimento para poder reverter depois
+            self.stock_move_id = move.id
+        except Exception as e:
+            # Se falhar, apenas loga o erro mas não impede o abastecimento
+            import logging
+            _logger = logging.getLogger(__name__)
+            _logger.warning(_('Erro ao criar movimento de estoque: %s') % str(e))
 
     def action_confirmar(self):
         """Confirma o abastecimento"""
@@ -89,7 +134,48 @@ class Abastecimento(models.Model):
             if record.state == 'confirmado':
                 if record.estoque_id:
                     record.estoque_id.saldo_atual += record.litros
+                
+                # Reverter movimento de estoque nativo
+                if record.stock_move_id:
+                    record._reverter_movimento_estoque()
+                
                 record.state = 'rascunho'
+    
+    def _reverter_movimento_estoque(self):
+        """Reverte o movimento de estoque criado para este abastecimento"""
+        if not self.stock_move_id:
+            return
+        
+        estoque = self.estoque_id
+        if not estoque.product_id or not estoque.location_id:
+            return
+        
+        try:
+            # Buscar localização de origem do movimento original
+            move_original = self.stock_move_id
+            location_origem = move_original.location_dest_id
+            location_destino = move_original.location_id
+            
+            # Criar movimento reverso (entrada)
+            move_vals = {
+                'name': _('Reversão Abastecimento %s - %s') % (self.name, self.equipamento_id.name or ''),
+                'product_id': estoque.product_id.id,
+                'product_uom': estoque.product_id.uom_id.id,
+                'location_id': location_origem.id,
+                'location_dest_id': location_destino.id,
+                'product_uom_qty': self.litros,
+                'origin': _('Reversão Abastecimento %s') % self.name,
+            }
+            
+            move_reverso = self.env['stock.move'].create(move_vals)
+            move_reverso._action_confirm()
+            move_reverso._action_assign()
+            move_reverso._action_done()
+        except Exception as e:
+            # Se falhar, apenas loga o erro mas não impede o cancelamento
+            import logging
+            _logger = logging.getLogger(__name__)
+            _logger.warning(_('Erro ao reverter movimento de estoque: %s') % str(e))
 
     @api.constrains('litros', 'valor_litro')
     def _check_valores_positivos(self):
